@@ -46,3 +46,7 @@ export function ErrorMessage(error: unknown, fallback: string): string {
   const body = (error as { error?: { error?: string } })?.error;
   return body?.error ?? fallback;
 }
+
+export function JellyfinUrl(id: string): string {
+  return `https://media.evilo.eu/web/#/details?id=${id}`;
+}

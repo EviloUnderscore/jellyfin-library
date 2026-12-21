@@ -2,7 +2,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/AuthService';
-import { Duration, ErrorMessage, ImageUrl, LanguageName, Quality, Size } from '../../core/Format';
+import { Duration, ErrorMessage, ImageUrl, JellyfinUrl, LanguageName, Quality, Size } from '../../core/Format';
 import { NightSummary } from '../../models/Night';
 import { TitleDetail, Track } from '../../models/Title';
 import { CatalogService } from '../../services/CatalogService';
@@ -33,6 +33,7 @@ export class TitlePage {
   protected readonly quality = Quality;
   protected readonly duration = Duration;
   protected readonly size = Size;
+  protected readonly jellyfinUrl = JellyfinUrl;
   protected readonly frenchAudio = computed(() => this.title()?.audioLangs.includes('fr') ?? false);
 
   ngOnInit(): void {

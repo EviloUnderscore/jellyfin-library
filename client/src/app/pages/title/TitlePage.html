@@ -26,6 +26,7 @@
           &nbsp;·&nbsp;
           <strong>Sous-titres</strong> {{ t.subtitleLangs.length ? t.subtitleLangs.map(languageName).join(', ') : 'aucun' }}
         </p>
+        <a class="btn btn-primary watch" [href]="jellyfinUrl(t.id)" target="_blank" rel="noopener">▶ Regarder sur Jellyfin</a>
       </div>
     </div>
   </section>
@@ -55,7 +56,7 @@
                 @for (ep of season.episodes; track ep.id) {
                   <li>
                     <span class="ep-num">{{ ep.episode }}</span>
-                    <span class="ep-title">{{ ep.title }}</span>
+                    <a class="ep-title" [href]="jellyfinUrl(ep.id)" target="_blank" rel="noopener">{{ ep.title }}</a>
                     <span class="hint">{{ duration(ep.runtime) }}</span>
                     @if (auth.isAdmin() && ep.checks && ep.checks.status !== 'ok') {
                       <span class="hint warn">{{ (ep.checks.playback ?? []).concat(ep.checks.subtitles ?? []).join(' · ') }}</span>

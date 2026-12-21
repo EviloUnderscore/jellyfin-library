@@ -121,6 +121,21 @@ h2 {
 
 .ep-title {
   flex: 1;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.ep-title:hover,
+.ep-title:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.watch {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 14px;
+  text-decoration: none;
 }
 
 .warn {
