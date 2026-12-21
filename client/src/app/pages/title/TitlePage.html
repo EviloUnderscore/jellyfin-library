@@ -1,0 +1,123 @@
+@if (error()) {
+  <main class="page"><p class="error-block">{{ error() }}</p><a routerLink="/">Retour au catalogue</a></main>
+} @else if (title(); as t) {
+  <section class="hero" [style.background-image]="imageUrl(t.backdrop) ? 'url(' + imageUrl(t.backdrop) + ')' : null">
+    <div class="hero-inner">
+      @if (imageUrl(t.poster); as src) {
+        <img class="poster" [src]="src" [alt]="t.name" />
+      }
+      <div class="info">
+        <a class="back" routerLink="/">← Catalogue</a>
+        <h1>{{ t.name }}</h1>
+        @if (t.originalName && t.originalName !== t.name) {
+          <p class="original">{{ t.originalName }}</p>
+        }
+        <p class="facts">
+          <span>{{ t.year }}@if (t.endYear && t.endYear !== t.year) {–{{ t.endYear }}}</span>
+          @if (t.runtime) { <span>{{ duration(t.runtime) }}</span> }
+          @if (t.episodeCount) { <span>{{ t.episodeCount }} épisodes</span> }
+          @if (t.rating) { <span>★ {{ t.rating.toFixed(1) }}</span> }
+          @if (t.officialRating) { <span>{{ t.officialRating }}</span> }
+          @if (quality(t.height)) { <span>{{ quality(t.height) }}@if (t.hdr) { {{ t.hdr }}}</span> }
+        </p>
+        <p class="genres">{{ t.genres.join(' · ') }}</p>
+        <p class="langs">
+          <strong>Audio</strong> {{ t.audioLangs.length ? t.audioLangs.map(languageName).join(', ') : '?' }}
+          &nbsp;·&nbsp;
+          <strong>Sous-titres</strong> {{ t.subtitleLangs.length ? t.subtitleLangs.map(languageName).join(', ') : 'aucun' }}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <main class="page body">
+    <div class="main-col">
+      @if (t.overview) {
+        <p class="overview">{{ t.overview }}</p>
+      }
+      @if (t.directors.length) {
+        <p><strong>{{ t.kind === 'movie' ? 'Réalisation' : 'Création' }}</strong> {{ t.directors.join(', ') }}</p>
+      }
+      @if (t.actors.length) {
+        <p><strong>Avec</strong> {{ t.actors.join(', ') }}</p>
+      }
+
+      @if (t.details?.seasons; as seasons) {
+        <h2>Saisons</h2>
+        @for (season of seasons; track season.number) {
+          <div class="season">
+            <button class="season-head" type="button" [attr.aria-expanded]="openSeason() === season.number"
+                    (click)="openSeason.set(openSeason() === season.number ? null : season.number)">
+              Saison {{ season.number }} <span class="hint">{{ season.episodes.length }} épisodes</span>
+            </button>
+            @if (openSeason() === season.number) {
+              <ol class="episodes">
+                @for (ep of season.episodes; track ep.id) {
+                  <li>
+                    <span class="ep-num">{{ ep.episode }}</span>
+                    <span class="ep-title">{{ ep.title }}</span>
+                    <span class="hint">{{ duration(ep.runtime) }}</span>
+                    @if (auth.isAdmin() && ep.checks && ep.checks.status !== 'ok') {
+                      <span class="hint warn">{{ (ep.checks.playback ?? []).concat(ep.checks.subtitles ?? []).join(' · ') }}</span>
+                    }
+                  </li>
+                }
+              </ol>
+            }
+          </div>
+        }
+      }
+
+      @if (auth.isAdmin() && t.details && t.kind === 'movie') {
+        <h2>Fiche technique</h2>
+        <div class="panel tech">
+          <p><strong>Fichier</strong> {{ t.details.file }} <span class="hint">{{ size(t.details.size) }}</span></p>
+          @if (t.details.video; as v) {
+            <p><strong>Vidéo</strong> {{ v.label }} · {{ v.width }}×{{ v.height }}@if (v.dv) { · Dolby Vision {{ v.dv }}}</p>
+          }
+          <p><strong>Audio</strong></p>
+          <ul>
+            @for (track of t.details.audio ?? []; track $index) { <li>{{ TrackLabel(track) }}</li> }
+          </ul>
+          <p><strong>Sous-titres</strong></p>
+          <ul>
+            @for (track of t.details.subtitles ?? []; track $index) { <li>{{ TrackLabel(track) }}</li> }
+          </ul>
+          @if (t.details.checks; as checks) {
+            @if (checks.status === 'ok') {
+              <p class="ok">Aucun problème détecté.</p>
+            } @else {
+              <ul class="issues">
+                @for (issue of (checks.playback ?? []).concat(checks.subtitles ?? []); track issue) { <li>{{ issue }}</li> }
+              </ul>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    <aside class="side">
+      <div class="panel">
+        <h2>Soirée film</h2>
+        @if (openNights().length) {
+          <label class="field">
+            Proposer pour
+            <select [ngModel]="nightId()" (ngModelChange)="nightId.set($event)">
+              @for (night of openNights(); track night.id) {
+                <option [ngValue]="night.id">{{ night.name }}</option>
+              }
+            </select>
+          </label>
+          <button class="btn btn-primary" type="button" (click)="AddToNight()">Proposer ce titre</button>
+          @if (nightMessage()) {
+            <p class="hint">{{ nightMessage() }}</p>
+          }
+        } @else {
+          <p class="hint">Aucune soirée en cours. <a routerLink="/soirees">Créer une soirée</a></p>
+        }
+      </div>
+    </aside>
+  </main>
+} @else {
+  <main class="page"><p class="hint">Chargement…</p></main>
+}

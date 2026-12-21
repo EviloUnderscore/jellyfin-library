@@ -1,0 +1,20 @@
+<main class="login">
+  <form class="card" (ngSubmit)="OnSubmit()">
+    <h1>Bibliothèque</h1>
+    <p class="lead">Connecte-toi avec ton compte Jellyfin.</p>
+    <label class="field">
+      Identifiant
+      <input name="username" autocomplete="username" required [(ngModel)]="username" />
+    </label>
+    <label class="field">
+      Mot de passe
+      <input name="password" type="password" autocomplete="current-password" [(ngModel)]="password" />
+    </label>
+    @if (error()) {
+      <p class="error-block" role="alert">{{ error() }}</p>
+    }
+    <button class="btn btn-primary" type="submit" [disabled]="busy() || !username">
+      {{ busy() ? 'Connexion…' : 'Se connecter' }}
+    </button>
+  </form>
+</main>

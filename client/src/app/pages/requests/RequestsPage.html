@@ -1,0 +1,110 @@
+<main class="page">
+  <h1 class="page-title">Demandes de films et séries</h1>
+
+  <form class="search panel" (ngSubmit)="Search()">
+    <label class="field">
+      Un film ou une série qui manque ?
+      <span class="row">
+        <input name="q" placeholder="Titre à chercher" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+        <button class="btn btn-primary" type="submit" [disabled]="searching() || query().trim().length < 2">
+          {{ searching() ? 'Recherche…' : 'Chercher' }}
+        </button>
+      </span>
+    </label>
+    @if (results(); as found) {
+      @if (found.length === 0) {
+        <p class="hint">Aucun résultat.</p>
+      } @else {
+        <ul class="results">
+          @for (result of found; track result.mediaType + result.tmdbId) {
+            <li>
+              @if (poster(result.posterPath); as src) {
+                <img [src]="src" alt="" loading="lazy" />
+              } @else {
+                <span class="no-poster"></span>
+              }
+              <div class="result-info">
+                <strong>{{ result.name }}</strong>
+                <span class="hint">{{ result.year ?? '?' }} · {{ result.mediaType === 'movie' ? 'Film' : 'Série' }}</span>
+              </div>
+              @if (result.inLibrary) {
+                <span class="state">Déjà dans la bibliothèque</span>
+              } @else if (result.requested) {
+                <span class="state">Déjà demandé</span>
+              } @else {
+                <button class="btn" type="button" (click)="Request(result)">Demander</button>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  </form>
+
+  @if (error()) {
+    <p class="error-block">{{ error() }}</p>
+  }
+
+  <div class="segmented tabs" role="tablist">
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'open'" (click)="tab.set('open')">
+      En attente <span class="count">{{ counts().open }}</span>
+    </button>
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'available'" (click)="tab.set('available')">
+      Disponibles <span class="count">{{ counts().available }}</span>
+    </button>
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'rejected'" (click)="tab.set('rejected')">
+      Refusées <span class="count">{{ counts().rejected }}</span>
+    </button>
+  </div>
+
+  @if (shown().length === 0) {
+    <p class="hint">
+      @switch (tab()) {
+        @case ('open') { Aucune demande en attente. Cherche un titre ci-dessus pour en faire une. }
+        @case ('available') { Aucune demande n'est encore arrivée dans la bibliothèque. }
+        @default { Aucune demande refusée. }
+      }
+    </p>
+  } @else {
+    <ol class="list">
+      @for (request of shown(); track request.id) {
+        <li class="panel item">
+          @if (poster(request.posterPath); as src) {
+            <img [src]="src" alt="" loading="lazy" />
+          }
+          <div class="item-info">
+            <strong>{{ request.name }}</strong>
+            <span class="hint">{{ request.year ?? '?' }} · {{ request.mediaType === 'movie' ? 'Film' : 'Série' }} · demandé par {{ request.requestedBy }}</span>
+            @if (request.voters.length) {
+              <span class="hint">Votes : {{ request.voters.join(', ') }}</span>
+            }
+            <span class="actions">
+              @if (request.status === 'available' && request.titleId) {
+                <a [routerLink]="['/titre', request.titleId]">Voir dans le catalogue</a>
+              }
+              @if (auth.isAdmin()) {
+                @if (request.status !== 'rejected') {
+                  <button class="link-btn" type="button" (click)="SetStatus(request, 'rejected')">Refuser</button>
+                }
+                @if (request.status !== 'open') {
+                  <button class="link-btn" type="button" (click)="SetStatus(request, 'open')">Remettre en attente</button>
+                }
+              }
+              @if (CanDelete(request)) {
+                <button class="link-btn" type="button" (click)="Delete(request)">Supprimer</button>
+              }
+            </span>
+          </div>
+          @if (request.status === 'open') {
+            <button class="vote" type="button" [attr.aria-pressed]="request.votedByMe" (click)="Vote(request)"
+                    [attr.aria-label]="(request.votedByMe ? 'Retirer mon vote pour ' : 'Voter pour ') + request.name">
+              ▲ {{ request.votes }}
+            </button>
+          } @else {
+            <span class="votes-closed">{{ request.votes }} vote{{ request.votes > 1 ? 's' : '' }}</span>
+          }
+        </li>
+      }
+    </ol>
+  }
+</main>

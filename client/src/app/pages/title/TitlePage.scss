@@ -1,0 +1,165 @@
+.hero {
+  background-color: var(--surface);
+  background-size: cover;
+  background-position: center 25%;
+}
+
+.hero-inner {
+  display: flex;
+  gap: 28px;
+  align-items: flex-end;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 160px max(2vw, 16px) 28px;
+  background: linear-gradient(to top, var(--bg) 0%, rgb(15 13 12 / 70%) 40%, rgb(15 13 12 / 5%) 100%);
+}
+
+.poster {
+  width: 200px;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 55%);
+  flex: none;
+}
+
+.back {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+h1 {
+  margin: 8px 0 4px;
+  font-size: clamp(30px, 4vw, 46px);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.original {
+  margin: 0;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 12px 0 4px;
+  font-weight: 600;
+}
+
+.genres,
+.langs {
+  margin: 4px 0;
+  color: var(--muted);
+}
+
+.langs strong {
+  color: var(--ink);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 32px;
+  padding-top: 8px;
+}
+
+.overview {
+  font-size: 16px;
+  max-width: 70ch;
+}
+
+h2 {
+  margin: 28px 0 10px;
+  font-size: 18px;
+}
+
+.side h2 {
+  margin-top: 0;
+}
+
+.side .panel {
+  display: grid;
+  gap: 12px;
+}
+
+.season {
+  border-bottom: 1px solid var(--line);
+}
+
+.season-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: left;
+}
+
+.episodes {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.episodes li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 6px 0;
+}
+
+.ep-num {
+  width: 2ch;
+  color: var(--muted);
+  text-align: right;
+}
+
+.ep-title {
+  flex: 1;
+}
+
+.warn {
+  width: 100%;
+  padding-left: calc(2ch + 12px);
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.tech p {
+  margin: 6px 0;
+}
+
+.tech ul {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+.ok {
+  color: #7fd18b;
+}
+
+.issues {
+  color: #ffb4ad !important;
+}
+
+@media (max-width: 760px) {
+  .hero-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 40px;
+  }
+
+  .poster {
+    width: 140px;
+  }
+
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

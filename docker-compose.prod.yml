@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: library-db-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: library
+      POSTGRES_USER: library
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - library-data-prod:/var/lib/postgresql/data
+    networks:
+      - library-internal
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: library-server-prod
+    restart: unless-stopped
+    user: "1001:10"
+    environment:
+      DATABASE_URL: postgres://library:${DB_PASSWORD}@postgres:5432/library
+      JELLYFIN_URL: ${JELLYFIN_URL}
+      SUPERADMINS: ${SUPERADMINS}
+      TMDB_API_KEY: ${TMDB_API_KEY}
+      SESSION_DAYS: "30"
+      COOKIE_SECURE: "true"
+      CATALOG_FILE: /library/data.js
+      IMAGES_DIR: /library/img
+      PORT: "3000"
+      HOST: 0.0.0.0
+    volumes:
+      - ${LIBRARY_DIR}:/library:ro
+    depends_on:
+      - postgres
+    networks:
+      - library-internal
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: library-caddy-prod
+    restart: unless-stopped
+    ports:
+      - "8097:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./client/dist/library/browser:/srv:ro
+    depends_on:
+      - server
+    networks:
+      - library-internal
+
+volumes:
+  library-data-prod:
+
+networks:
+  library-internal:
+    driver: bridge

@@ -1,0 +1,21 @@
+<header class="topbar">
+  <a class="brand" routerLink="/">Bibliothèque</a>
+  <nav>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Catalogue</a>
+    <a routerLink="/soirees" routerLinkActive="active">Soirées</a>
+    <a routerLink="/demandes" routerLinkActive="active">Demandes</a>
+    @if (auth.isSuperadmin()) {
+      <a routerLink="/utilisateurs" routerLinkActive="active">Utilisateurs</a>
+    }
+  </nav>
+  <div class="who">
+    <span class="name">{{ auth.user()?.name }}</span>
+    @if (auth.isSuperadmin()) {
+      <span class="badge">super admin</span>
+    } @else if (auth.isAdmin()) {
+      <span class="badge">admin</span>
+    }
+    <button class="btn" type="button" (click)="OnLogout()">Se déconnecter</button>
+  </div>
+</header>
+<router-outlet />

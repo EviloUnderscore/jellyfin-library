@@ -1,0 +1,94 @@
+<main class="page">
+  <div class="toolbar">
+    <div class="segmented" role="tablist">
+      <button type="button" role="tab" [attr.aria-selected]="kind() === 'movie'" (click)="kind.set('movie'); genre.set('')">
+        Films <span class="count">{{ counts().movie }}</span>
+      </button>
+      <button type="button" role="tab" [attr.aria-selected]="kind() === 'series'" (click)="kind.set('series'); genre.set('')">
+        Séries <span class="count">{{ counts().series }}</span>
+      </button>
+    </div>
+    <input class="search" type="search" placeholder="Rechercher un titre" aria-label="Rechercher un titre"
+           [ngModel]="query()" (ngModelChange)="query.set($event)" />
+  </div>
+
+  <div class="filters">
+    <select aria-label="Genre" [ngModel]="genre()" (ngModelChange)="genre.set($event)">
+      <option value="">Tous les genres</option>
+      @for (item of genres(); track item) {
+        <option [value]="item">{{ item }}</option>
+      }
+    </select>
+    <label class="chip"><input type="checkbox" [ngModel]="french()" (ngModelChange)="french.set($event)" /> VF</label>
+    <label class="chip"><input type="checkbox" [ngModel]="frenchSubs()" (ngModelChange)="frenchSubs.set($event)" /> Sous-titres FR</label>
+    <label class="chip"><input type="checkbox" [ngModel]="uhd()" (ngModelChange)="uhd.set($event)" /> 4K</label>
+    @if (auth.isAdmin()) {
+      <select aria-label="État technique" [ngModel]="status()" (ngModelChange)="status.set($event)">
+        <option value="">Tous les états</option>
+        <option value="ok">OK</option>
+        <option value="subs">Sous-titres à faire</option>
+        <option value="unreadable">Illisible</option>
+      </select>
+    }
+    <select aria-label="Tri" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+      <option value="added">Ajoutés récemment</option>
+      <option value="name">Titre</option>
+      <option value="year">Année</option>
+      <option value="rating">Note</option>
+    </select>
+    <span class="result-count">{{ visible().length }} {{ kind() === 'movie' ? 'films' : 'séries' }}</span>
+  </div>
+
+  @if (loading()) {
+    <p class="hint">Chargement du catalogue…</p>
+  } @else if (error()) {
+    <p class="error-block">{{ error() }}</p>
+  } @else if (visible().length === 0) {
+    <div class="empty">
+      <p>Aucun titre ne correspond à ces filtres.</p>
+      <button class="btn" type="button" (click)="Reset()">Effacer les filtres</button>
+    </div>
+  } @else {
+    <ul class="grid">
+      @for (title of visible(); track title.id) {
+        <li>
+          <a class="card" [routerLink]="['/titre', title.id]">
+            <div class="poster">
+              @if (imageUrl(title.poster); as src) {
+                <img [src]="src" [alt]="title.name" loading="lazy" />
+              } @else {
+                <span class="poster-fallback">{{ title.name }}</span>
+              }
+              <div class="tags">
+                @if (quality(title.height) === '4K') {
+                  <span class="tag">4K</span>
+                }
+                @if (title.hdr) {
+                  <span class="tag">{{ title.hdr }}</span>
+                }
+                @if (title.audioLangs.includes('fr') && title.originalLanguage !== 'fr') {
+                  <span class="tag">VF</span>
+                }
+              </div>
+              @if (auth.isAdmin() && title.checkStatus && title.checkStatus !== 'ok') {
+                <span class="status" [class.bad]="title.checkStatus === 'unreadable'">
+                  {{ title.checkStatus === 'unreadable' ? 'Illisible' : 'Sous-titres' }}
+                </span>
+              }
+            </div>
+            <span class="name">{{ title.name }}</span>
+            <span class="meta">
+              {{ title.year }}
+              @if (title.kind === 'series' && title.episodeCount) {
+                · {{ title.episodeCount }} épisodes
+              }
+              @if (title.originalLanguage && title.originalLanguage !== 'en') {
+                · {{ languageName(title.originalLanguage) }}
+              }
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</main>

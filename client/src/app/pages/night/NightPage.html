@@ -1,0 +1,97 @@
+<main class="page">
+  <a class="back" routerLink="/soirees">← Soirées</a>
+  @if (night(); as n) {
+    <header class="head">
+      <div>
+        <h1 class="page-title">{{ n.name }}</h1>
+        <p class="hint">
+          @if (n.scheduledAt) { {{ n.scheduledAt | date: 'EEEE d MMMM, HH:mm' }} · }
+          organisée par {{ n.createdBy }}
+        </p>
+      </div>
+      @if (canManage()) {
+        <div class="manage">
+          @if (n.closedAt) {
+            <button class="btn" type="button" (click)="Reopen()">Rouvrir le vote</button>
+          } @else {
+            <button class="btn btn-primary" type="button" [disabled]="n.candidates.length === 0" (click)="Close()">Clore le vote</button>
+          }
+          <button class="link-btn" type="button" (click)="Delete()">Supprimer la soirée</button>
+        </div>
+      }
+    </header>
+
+    @if (error()) {
+      <p class="error-block">{{ error() }}</p>
+    }
+
+    @if (n.closedAt && n.winner) {
+      <a class="winner panel" [routerLink]="['/titre', n.winner.id]">
+        @if (imageUrl(n.winner.poster); as src) {
+          <img [src]="src" alt="" />
+        }
+        <span>
+          <span class="hint">Le film de la soirée</span>
+          <strong>{{ n.winner.name }}</strong>
+        </span>
+      </a>
+    }
+
+    @if (!n.closedAt) {
+      <div class="panel add">
+        <label class="field">
+          Proposer un titre du catalogue
+          <input placeholder="Tape un titre" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+        </label>
+        @if (suggestions().length) {
+          <ul class="suggestions">
+            @for (title of suggestions(); track title.id) {
+              <li>
+                <button type="button" (click)="Add(title.id)">
+                  {{ title.name }} <span class="hint">{{ title.year }} · {{ title.kind === 'movie' ? 'Film' : 'Série' }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+
+    @if (n.candidates.length === 0) {
+      <p class="hint">Aucun titre proposé pour l'instant.</p>
+    } @else {
+      <ol class="candidates">
+        @for (candidate of n.candidates; track candidate.titleId) {
+          <li class="panel candidate" [class.won]="n.winner?.id === candidate.titleId">
+            <a [routerLink]="['/titre', candidate.titleId]">
+              @if (imageUrl(candidate.poster); as src) {
+                <img [src]="src" alt="" loading="lazy" />
+              }
+            </a>
+            <div class="cand-info">
+              <a class="cand-name" [routerLink]="['/titre', candidate.titleId]">{{ candidate.name }}</a>
+              <span class="hint">{{ candidate.year }} @if (candidate.runtime) { · {{ duration(candidate.runtime) }} } · proposé par {{ candidate.addedBy }}</span>
+              <div class="bar" aria-hidden="true"><span [style.width.%]="(candidate.votes / maxVotes()) * 100"></span></div>
+              <span class="hint">{{ candidate.voters.length ? candidate.voters.join(', ') : 'Aucun vote' }}</span>
+              @if (!n.closedAt && CanRemove(candidate)) {
+                <button class="link-btn" type="button" (click)="Remove(candidate)">Retirer</button>
+              }
+            </div>
+            @if (n.closedAt) {
+              <span class="final">{{ candidate.votes }}</span>
+            } @else {
+              <button class="vote" type="button" [attr.aria-pressed]="candidate.votedByMe" (click)="Vote(candidate)"
+                      [attr.aria-label]="(candidate.votedByMe ? 'Retirer mon vote pour ' : 'Voter pour ') + candidate.name">
+                ▲ {{ candidate.votes }}
+              </button>
+            }
+          </li>
+        }
+      </ol>
+    }
+  } @else if (error()) {
+    <p class="error-block">{{ error() }}</p>
+  } @else {
+    <p class="hint">Chargement…</p>
+  }
+</main>

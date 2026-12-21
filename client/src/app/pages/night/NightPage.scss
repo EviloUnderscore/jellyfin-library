@@ -1,0 +1,128 @@
+.back {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+
+.head .page-title {
+  margin-bottom: 4px;
+}
+
+.manage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.winner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  border-color: var(--accent);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.winner img {
+  width: 70px;
+  border-radius: 6px;
+}
+
+.winner strong {
+  display: block;
+  font-size: 22px;
+}
+
+.add {
+  margin-bottom: 16px;
+}
+
+.suggestions {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.suggestions button {
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+
+.suggestions button:hover,
+.suggestions button:focus-visible {
+  background: var(--surface-2);
+}
+
+.candidates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.candidate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.candidate.won {
+  border-color: var(--accent);
+}
+
+.candidate img {
+  width: 54px;
+  aspect-ratio: 2 / 3;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+}
+
+.cand-info {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+}
+
+.cand-name {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bar {
+  width: 100%;
+  max-width: 360px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.final {
+  font-size: 22px;
+  font-weight: 800;
+}

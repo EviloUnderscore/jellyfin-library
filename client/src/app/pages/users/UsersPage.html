@@ -1,0 +1,30 @@
+<main class="page">
+  <h1 class="page-title">Utilisateurs</h1>
+  <p class="hint">Chaque compte Jellyfin apparaît ici après sa première connexion. Les admins Jellyfin sont admins d'office.</p>
+  @if (error()) {
+    <p class="error-block">{{ error() }}</p>
+  }
+  <div class="table-wrap panel">
+    <table>
+      <thead>
+        <tr><th>Nom</th><th>Rôle</th><th>Dernière connexion</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (user of list(); track user.id) {
+          <tr>
+            <td>{{ user.name }}</td>
+            <td>{{ RoleLabel(user) }}</td>
+            <td>{{ user.lastLoginAt | date: 'd MMM y, HH:mm' }}</td>
+            <td class="action">
+              @if (user.role !== 'superadmin' && !user.jellyfinAdmin) {
+                <button class="btn" type="button" (click)="Toggle(user)">
+                  {{ user.siteAdmin ? 'Retirer admin' : 'Nommer admin' }}
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</main>
