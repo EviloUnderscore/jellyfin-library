@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { RequireUser } from '../auth/Guards.js';
+import { RequireAdmin, RequireUser } from '../auth/Guards.js';
 import { IsAdmin } from '../auth/User.js';
 import type { NightRepository } from './NightRepository.js';
 
@@ -18,7 +18,7 @@ export class NightRoutes {
   Register(app: FastifyInstance): void {
     app.get('/api/nights', { preHandler: RequireUser }, async () => this.repository.List());
 
-    app.post('/api/nights', { preHandler: RequireUser }, async (request, reply) => {
+    app.post('/api/nights', { preHandler: RequireAdmin }, async (request, reply) => {
       const body = createBody.safeParse(request.body);
       if (!body.success) {
         return reply.code(400).send({ error: 'Nom de soirée manquant' });

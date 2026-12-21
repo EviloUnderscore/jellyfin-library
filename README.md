@@ -14,14 +14,14 @@ Catalogue privé de la médiathèque Jellyfin (library.evilo.eu) : connexion par
 - Le catalogue vient de `data.js` et `img/`, produits sur le NAS par `/volume1/Medias/scripts/generate_library.py` (`~/docker/library/update.sh`). Le serveur relit `data.js` dès qu'il change (vérification toutes les 60 s) et le range dans Postgres.
 - Les affiches passent par `/api/images/`, réservé aux personnes connectées.
 - Les demandes cherchent sur TMDB. Une demande passe à « disponible » toute seule quand le titre arrive dans le catalogue.
-- Une soirée film rassemble des titres du catalogue. Chacun vote. L'organisateur clôt le vote et le titre qui a le plus de voix gagne ; en cas d'égalité, c'est celui proposé en premier.
+- Un admin crée une soirée film. Chacun y propose des titres du catalogue et vote. L'organisateur clôt le vote et le titre qui a le plus de voix gagne ; en cas d'égalité, c'est celui proposé en premier.
 
 ## Rôles
 
 | Rôle | Qui | Droits en plus |
 |------|-----|----------------|
-| Membre | Tout compte Jellyfin actif | Catalogue, demandes, soirées, votes |
-| Admin | Admins Jellyfin, ou membres nommés par un super admin | État technique des fichiers, refus de demandes, gestion de toutes les soirées |
+| Membre | Tout compte Jellyfin actif | Catalogue, demandes, propositions et votes dans les soirées |
+| Admin | Admins Jellyfin, ou membres nommés par un super admin | Création et gestion des soirées, état technique des fichiers, refus de demandes |
 | Super admin | Noms listés dans `SUPERADMINS` (par défaut `evilo`) | Page Utilisateurs : nommer ou retirer des admins |
 
 Un compte apparaît dans la page Utilisateurs après sa première connexion.

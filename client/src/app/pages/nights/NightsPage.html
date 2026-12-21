@@ -1,25 +1,27 @@
 <main class="page">
   <h1 class="page-title">Soirées film</h1>
 
-  <form class="panel create" (ngSubmit)="Create()">
-    <label class="field grow">
-      Nouvelle soirée
-      <input name="name" placeholder="Ex. Soirée Disney du 26" maxlength="120" required [(ngModel)]="name" />
-    </label>
-    <label class="field">
-      Date (facultatif)
-      <input name="date" type="datetime-local" [(ngModel)]="date" />
-    </label>
-    <button class="btn btn-primary" type="submit" [disabled]="!name.trim()">Créer</button>
-  </form>
-  @if (error()) {
-    <p class="error-block">{{ error() }}</p>
+  @if (auth.isAdmin()) {
+    <form class="panel create" (ngSubmit)="Create()">
+      <label class="field grow">
+        Nouvelle soirée
+        <input name="name" placeholder="Ex. Soirée Disney du 26" maxlength="120" required [(ngModel)]="name" />
+      </label>
+      <label class="field">
+        Date (facultatif)
+        <input name="date" type="datetime-local" [(ngModel)]="date" />
+      </label>
+      <button class="btn btn-primary" type="submit" [disabled]="!name.trim()">Créer</button>
+    </form>
+    @if (error()) {
+      <p class="error-block">{{ error() }}</p>
+    }
   }
 
   @if (loading()) {
     <p class="hint">Chargement…</p>
   } @else if (list().length === 0) {
-    <p class="hint">Aucune soirée pour l'instant. Crée la première, puis propose des films depuis le catalogue.</p>
+    <p class="hint">Aucune soirée pour l'instant.</p>
   } @else {
     <ul class="nights">
       @for (night of list(); track night.id) {

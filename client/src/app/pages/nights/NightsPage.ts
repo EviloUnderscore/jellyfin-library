@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/AuthService';
 import { ErrorMessage, ImageUrl } from '../../core/Format';
 import { NightSummary } from '../../models/Night';
 import { NightService } from '../../services/NightService';
@@ -15,6 +16,7 @@ import { NightService } from '../../services/NightService';
 export class NightsPage {
   private readonly nights = inject(NightService);
   private readonly router = inject(Router);
+  protected readonly auth = inject(AuthService);
 
   protected readonly list = signal<NightSummary[]>([]);
   protected readonly loading = signal(true);
